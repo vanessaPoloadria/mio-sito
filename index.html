@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sito web online con GitHub Pages</title>
+<style>
+  :root {
+    --bg-inner: #3a4a7c;
+    --bg-mid: #141a33;
+    --bg-outer: #04050a;
+    --text: #f4f6ff;
+    --text-soft: rgba(244, 246, 255, 0.78);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at center, var(--bg-inner) 0%, var(--bg-mid) 45%, var(--bg-outer) 100%);
+    background-attachment: fixed;
+    overflow: hidden;
+  }
+
+  /* Bagliori sfocati dietro alla navbar: servono perché il vetro abbia qualcosa da rifrangere */
+  .glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow.a { width: 260px; height: 260px; background: #6d8bff; top: -60px; left: 18%; }
+  .glow.b { width: 220px; height: 220px; background: #b06dff; top: -40px; right: 16%; }
+
+  /* ---------- Navbar liquid glass ---------- */
+  .nav {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: min(880px, calc(100% - 28px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 12px 10px 22px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 0 22px rgba(255, 255, 255, 0.06),
+      0 10px 34px rgba(0, 0, 0, 0.45);
+  }
+
+  .brand {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    font-size: 1.05rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .links {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+  }
+
+  .links a {
+    display: block;
+    padding: 8px 16px;
+    border-radius: 999px;
+    color: var(--text-soft);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: background 0.25s, color 0.25s;
+  }
+  .links a:hover,
+  .links a.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .cta {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.12));
+    color: #fff;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 14px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .cta:hover { transform: translateY(-1px); background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(255,255,255,0.18)); }
+
+  .nav a:focus-visible, .cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  /* ---------- Titolo animato ---------- */
+  main {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 90px 24px 24px;
+  }
+
+  h1 {
+    max-width: 14ch;
+    text-align: center;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  #particelle {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .sub {
+    max-width: 46ch;
+    text-align: center;
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--text-soft);
+    opacity: 0;
+    animation: appare 1.2s ease forwards;
+    animation-delay: 2.9s;
+  }
+
+  @keyframes appare {
+    from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+    to   { opacity: 1; transform: none; filter: blur(0); }
+  }
+
+  .word { display: inline-block; white-space: nowrap; }
+
+  .char {
+    display: inline-block;
+    opacity: 0;
+    animation: form 1.1s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    animation-delay: calc(var(--i) * 55ms + 250ms);
+  }
+
+  @keyframes form {
+    from {
+      opacity: 0;
+      filter: blur(14px);
+      transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.3);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .links { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .char, .sub { animation-duration: 0.01ms; animation-delay: 0ms; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="particelle" aria-hidden="true"></canvas>
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+
+  <nav class="nav" aria-label="Navigazione principale">
+    <a class="brand" href="#">MioSito</a>
+    <ul class="links">
+      <li><a class="active" href="#">Home</a></li>
+      <li><a href="#">Chi sono</a></li>
+      <li><a href="#">Progetti</a></li>
+      <li><a href="#">Contatti</a></li>
+    </ul>
+    <button class="cta" type="button">Accedi</button>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <h1 id="titolo" aria-label="Sito web online utilizzando GitHub Pages">Sito web online utilizzando GitHub Pages</h1>
+      <p class="sub">Ora basta modificare i file presenti nella repository di GitHub e il link si aggiornerà automaticamente.</p>
+    </div>
+  </main>
+
+  <script>
+    // Spezza il titolo in lettere: ognuna parte da una posizione casuale e si ricompone al caricamento
+    (function () {
+      var h1 = document.getElementById("titolo");
+      var text = h1.textContent;
+      h1.textContent = "";
+      h1.setAttribute("aria-label", text);
+      var i = 0;
+      text.split(" ").forEach(function (w, n, arr) {
+        var word = document.createElement("span");
+        word.className = "word";
+        word.setAttribute("aria-hidden", "true");
+        w.split("").forEach(function (c) {
+          var s = document.createElement("span");
+          s.className = "char";
+          s.textContent = c;
+          s.style.setProperty("--i", i++);
+          s.style.setProperty("--x", (Math.random() * 160 - 80).toFixed(0) + "px");
+          s.style.setProperty("--y", (Math.random() * 160 - 80).toFixed(0) + "px");
+          s.style.setProperty("--r", (Math.random() * 90 - 45).toFixed(0) + "deg");
+          word.appendChild(s);
+        });
+        h1.appendChild(word);
+        if (n < arr.length - 1) { h1.appendChild(document.createTextNode(" ")); i++; }
+      });
+    })();
+  </script>
+
+  <script>
+    // Particelle che fluttuano lentamente sullo sfondo
+    (function () {
+      var canvas = document.getElementById("particelle");
+      var ctx = canvas.getContext("2d");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var w, h, dpr, dots = [];
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var n = Math.round(Math.min(90, Math.max(35, (w * h) / 16000)));
+        dots = [];
+        for (var i = 0; i < n; i++) {
+          dots.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.8 + 0.6,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: -(Math.random() * 0.35 + 0.08),
+            a: Math.random() * 0.5 + 0.25,
+            t: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < dots.length; i++) {
+          var d = dots[i];
+          if (!reduce) {
+            d.x += d.vx;
+            d.y += d.vy;
+            d.t += 0.015;
+            if (d.y < -5) { d.y = h + 5; d.x = Math.random() * w; }
+            if (d.x < -5) d.x = w + 5;
+            if (d.x > w + 5) d.x = -5;
+          }
+          var alpha = d.a * (0.65 + 0.35 * Math.sin(d.t));
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(190, 205, 255, " + alpha.toFixed(3) + ")";
+          ctx.shadowColor = "rgba(150, 175, 255, 0.8)";
+          ctx.shadowBlur = 8;
+          ctx.fill();
+        }
+        if (!reduce) requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", function () { resize(); if (reduce) draw(); });
+      resize();
+      draw();
+    })();
+  </script>
+</body>
+</html>
